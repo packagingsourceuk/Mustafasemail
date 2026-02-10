@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUSTAFA'S EMAIL CORRECTOR</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #000000;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            border-radius: 16px;
+            border: 1px solid #333;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .input-section {
+            background: #1a1a1a;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid #333;
+        }
+
+        .input-section h2 {
+            color: #ffffff;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .input-box {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #333;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s;
+            background: #0a0a0a;
+            color: #ffffff;
+        }
+
+        .input-box:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .generate-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .generate-btn:active {
+            transform: translateY(0);
+        }
+
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .output-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .output-box {
+            background: #1a1a1a;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #333;
+        }
+
+        .output-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #2d2d2d;
+        }
+
+        .output-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-friendly {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .badge-corporate {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+
+        .badge-short {
+            background: #e8f5e9;
+            color: #388e3c;
+        }
+
+        .output-text {
+            flex-grow: 1;
+            min-height: 150px;
+            padding: 15px;
+            background: #0a0a0a;
+            border-radius: 10px;
+            color: #ffffff;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            border: 1px solid #2d2d2d;
+        }
+
+        .output-text.empty {
+            color: #666;
+            font-style: italic;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .copy-btn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .copy-btn:hover {
+            background: #5568d3;
+            transform: translateY(-1px);
+        }
+
+        .copy-btn:active {
+            transform: translateY(0);
+        }
+
+        .copy-btn.copied {
+            background: #4caf50;
+        }
+
+        .loading {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .output-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding: 20px;
+            opacity: 0.9;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✉️ MUSTAFA'S EMAIL CORRECTOR</h1>
+            <p>Transform your emails with AI-powered corrections in three styles</p>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2>📝 Paste Your Email Draft</h2>
+                <textarea 
+                    id="emailInput" 
+                    class="input-box" 
+                    placeholder="Type or paste your email draft here..."
+                ></textarea>
+                <button id="generateBtn" class="generate-btn">
+                    Generate Corrected Versions
+                </button>
+            </div>
+
+            <div class="output-grid">
+                <!-- Friendly Reply -->
+                <div class="output-box">
+                    <div class="output-header">
+                        <span class="output-title">Friendly Reply</span>
+                        <span class="badge badge-friendly">Friendly</span>
+                    </div>
+                    <div id="friendlyOutput" class="output-text empty">
+                        Your friendly version will appear here...
+                    </div>
+                    <button class="copy-btn" data-target="friendlyOutput">
+                        <span>📋</span> Copy Reply
+                    </button>
+                </div>
+
+                <!-- Corporate Reply -->
+                <div class="output-box">
+                    <div class="output-header">
+                        <span class="output-title">Corporate Reply</span>
+                        <span class="badge badge-corporate">Corporate</span>
+                    </div>
+                    <div id="corporateOutput" class="output-text empty">
+                        Your corporate version will appear here...
+                    </div>
+                    <button class="copy-btn" data-target="corporateOutput">
+                        <span>📋</span> Copy Reply
+                    </button>
+                </div>
+
+                <!-- Short Friendly Reply -->
+                <div class="output-box">
+                    <div class="output-header">
+                        <span class="output-title">Short Friendly Reply</span>
+                        <span class="badge badge-short">Concise</span>
+                    </div>
+                    <div id="shortOutput" class="output-text empty">
+                        Your short & friendly version will appear here...
+                    </div>
+                    <button class="copy-btn" data-target="shortOutput">
+                        <span>📋</span> Copy Reply
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>💡 Tip: Share this tool with your team by sending them this link!</p>
+        </div>
+    </div>
+
+    <script>
+        const emailInput = document.getElementById('emailInput');
+        const generateBtn = document.getElementById('generateBtn');
+        const friendlyOutput = document.getElementById('friendlyOutput');
+        const corporateOutput = document.getElementById('corporateOutput');
+        const shortOutput = document.getElementById('shortOutput');
+
+        // Generate corrected emails
+        generateBtn.addEventListener('click', async () => {
+            const emailText = emailInput.value.trim();
+            
+            if (!emailText) {
+                alert('Please enter an email draft first!');
+                return;
+            }
+
+            // Disable button and show loading
+            generateBtn.disabled = true;
+            generateBtn.textContent = 'Generating...';
+            
+            // Show loading state
+            [friendlyOutput, corporateOutput, shortOutput].forEach(output => {
+                output.classList.remove('empty');
+                output.innerHTML = '<div class="loading"><div class="spinner"></div>Processing...</div>';
+            });
+
+            try {
+                // Generate all three versions in parallel
+                const [friendly, corporate, short] = await Promise.all([
+                    generateVersion(emailText, 'friendly'),
+                    generateVersion(emailText, 'corporate'),
+                    generateVersion(emailText, 'short')
+                ]);
+
+                friendlyOutput.textContent = friendly;
+                corporateOutput.textContent = corporate;
+                shortOutput.textContent = short;
+            } catch (error) {
+                console.error('Error:', error);
+                [friendlyOutput, corporateOutput, shortOutput].forEach(output => {
+                    output.textContent = 'An error occurred. Please try again.';
+                    output.classList.add('empty');
+                });
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.textContent = 'Generate Corrected Versions';
+            }
+        });
+
+        // Generate specific version using Claude API
+        async function generateVersion(emailText, type) {
+            const prompts = {
+                friendly: `You are helping someone rewrite their email to sound more natural and friendly. Fix any grammar mistakes and make it flow better while keeping a warm, conversational tone. Write like a real person would write to a friend or colleague they have a good relationship with. Do not use bullet points, dashes, em dashes (—), or any list formatting. Write in natural paragraphs with complete sentences that flow together. Keep it casual and human.\n\nEmail to improve:\n${emailText}\n\nRewrite this email naturally:`,
+                
+                corporate: `You are helping someone rewrite their email for a professional business context. Fix grammar and make it polished and corporate, but still sound like it's written by a real person, not a robot. Use professional language but keep it natural and conversational. Do not use bullet points, dashes, em dashes (—), or any list formatting. Write in flowing paragraphs with proper sentences. Make it convincing and well-structured but human.\n\nEmail to improve:\n${emailText}\n\nRewrite this email professionally:`,
+                
+                short: `You are helping someone make their email shorter and friendlier. Fix any grammar issues and cut out unnecessary words while keeping the key message. Make it warm and conversational, like texting a colleague you're friendly with. Do not use bullet points, dashes, em dashes (—), or any list formatting. Keep it brief but write in natural, flowing sentences. Sound human and approachable.\n\nEmail to improve:\n${emailText}\n\nRewrite this email to be shorter and friendlier:`
+            };
+
+            const response = await fetch('https://api.anthropic.com/v1/messages', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    model: 'claude-sonnet-4-20250514',
+                    max_tokens: 1000,
+                    messages: [{
+                        role: 'user',
+                        content: prompts[type]
+                    }]
+                })
+            });
+
+            const data = await response.json();
+            let text = data.content[0].text.trim();
+            
+            // Remove any dashes, em dashes, or bullet points that might slip through
+            text = text.replace(/^[\s]*[-—•*]\s+/gm, '');
+            text = text.replace(/—/g, ',');
+            
+            return text;
+        }
+
+        // Copy to clipboard functionality
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const targetId = this.getAttribute('data-target');
+                const targetElement = document.getElementById(targetId);
+                const text = targetElement.textContent;
+
+                if (targetElement.classList.contains('empty') || text.includes('will appear here')) {
+                    return;
+                }
+
+                try {
+                    await navigator.clipboard.writeText(text);
+                    
+                    // Visual feedback
+                    const originalHTML = this.innerHTML;
+                    this.innerHTML = '<span>✓</span> Copied!';
+                    this.classList.add('copied');
+                    
+                    setTimeout(() => {
+                        this.innerHTML = originalHTML;
+                        this.classList.remove('copied');
+                    }, 2000);
+                } catch (err) {
+                    console.error('Failed to copy:', err);
+                    alert('Failed to copy. Please try selecting and copying manually.');
+                }
+            });
+        });
+
+        // Allow Enter key to generate (with Ctrl/Cmd)
+        emailInput.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                generateBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>
